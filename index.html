@@ -19,6 +19,7 @@ button:focus-visible{outline:4px solid #2f7fd1;outline-offset:2px}
 #v{position:relative;height:min(62vh,104vw);margin:10px 0;background:#e6e8ea;overflow:hidden;border-radius:6px}
 canvas{width:100%;height:100%;display:block;touch-action:none;-webkit-user-select:none;user-select:none;cursor:grab}
 #lb span{position:absolute;transform:translate(-50%,-50%);background:#fffffff2;border-radius:6px;padding:0 .3em;font-size:var(--lf,clamp(15px,4vw,24px));line-height:1.3;font-weight:700;white-space:nowrap;pointer-events:none;border:.08em solid currentColor;text-align:center}
+#ln{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;stroke:#333a;stroke-width:1.6;fill:#333c}
 #lb .zt{background:#fff0e2}#lb .qt{background:#e3f5e8}#lb .dt{background:#fff1d2}#lb .mt{background:#eef0f2}#lb .n{border:0;background:#ffffffd0}
 #vw{grid-template-columns:1fr 1fr}.tip{margin:12px 0 6px}#ar{grid-template-columns:repeat(4,1fr)}#ar button{font-size:28px;line-height:1}#ar [data-a="0"]{grid-column:1/-1;font-size:21px}
 .pane{display:none}.pane.on{display:block}
@@ -32,12 +33,12 @@ footer{margin-top:44px;border-top:2px solid var(--line);padding-top:12px;font-si
 .shot main{display:none}.shot #v{position:fixed;inset:0;height:auto;margin:0;border-radius:0}
 </style></head><body>
 <main>
-<header><h1>喜餅式凹槽禮盒</h1><small>（v0.2_2026-12-18 claude draft）</small>
+<header><h1>喜餅式凹槽禮盒</h1><small>（v0.3_2026-12-18 claude draft）</small>
 <p class="lead">全部不用小紙盒，產品直接嵌在凹槽裡；打開盒蓋，正中央就是印 LOGO 的隨身包。</p></header>
 <div class="bt" id="tb" role="tablist"><button data-t="1">組合 1</button><button data-t="2">組合 2</button><button data-t="3">組合 3</button><button data-t="sim">真實模擬圖</button><button data-t="plan">尺寸圖</button></div>
 <div class="pane" id="p3d">
 <div id="live">
-<div id="v"><canvas id="c" role="img" aria-label="可轉動的禮盒 3D 模型"></canvas><div id="lb"></div></div>
+<div id="v"><canvas id="c" role="img" aria-label="可轉動的禮盒 3D 模型"></canvas><svg id="ln" aria-hidden="true"></svg><div id="lb"></div></div>
 <p class="tip">手指在盒子上滑動可以任意轉，兩指縮放。也可以按：</p>
 <div class="bt" id="vw"><button data-v="closed">外盒整體</button><button data-v="open">掀開盒蓋</button><button data-v="top">從正上方看</button><button data-v="lid">看盒蓋資料袋</button><button data-v="back">看背面</button><button data-v="bottom">看盒底</button></div>
 <div class="bt" id="ar" style="margin-top:8px"><button data-a="l" aria-label="往左轉">←</button><button data-a="r" aria-label="往右轉">→</button><button data-a="u" aria-label="往上翻">↑</button><button data-a="d" aria-label="往下翻">↓</button><button data-a="0">回到原位</button></div>
@@ -114,9 +115,10 @@ function scene(c){
  for(const[s,[a,b],zz]of[[1,LIDP.pocketL,H-5],[-1,LIDP.pocketR,H-4.4]]){const ya=D-150+(s>0?0:40),yb=D-150+(s>0?40:0);P.push({quad:[[a,D-12,zz],[b,D-12,zz],[b,yb,zz],[a,ya,zz]],col:'pocket',lid:1,x0:a,x1:b,y0:D-150,y1:D-12,z0:zz,z1:zz+.5});
   LN.push({lid:1,l:[[a,D-150+(s>0?0:40),zz],[b,D-150+(s>0?40:0),zz]]},{lid:1,l:[[a,D-12,zz],[b,D-12,zz]]},{lid:1,l:[[a,D-150+(s>0?0:40),zz],[a,D-12,zz]]},{lid:1,l:[[b,D-150+(s>0?40:0),zz],[b,D-12,zz]]});}
  // 標籤
- const nz=CNT[c];LB.push([`臻多醣<br>${nz.z/2} 包`,[66,116,TOP+8],'z'],[`臻多醣<br>${nz.z/2} 包`,[350,116,TOP+8],'z'],[`沁潤<br>${nz.q} 塊`,[208,92,TOP+8],'q'],
-  ['隨身包<br>LOGO 朝上',[mx,D+2,TOP+16],'m'],['滴丸 5 瓶',[67,12,TOP+14],'d'],[c===3?'滴丸 5 瓶':'嵌件翻成平面',[349,12,TOP+14],c===3?'d':'n'],
-  ['產品手冊',[77,D-170,H-4],'n',1],['DM 3 種',[337,D-180,H-4],'n',1]);
+ // [文字, 標籤位置(盒外), 類別, 是否在盒蓋, 引線指向的產品點]
+ const nz=CNT[c];LB.push([`臻多醣<br>${nz.z/2} 包`,[-62,150,TOP],'z',0,[40,150,TOP]],[`臻多醣<br>${nz.z/2} 包`,[W+62,150,TOP],'z',0,[376,150,TOP]],[`沁潤<br>${nz.q} 塊`,[208,-48,TOP],'q',0,[208,100,TOP]],
+  ['隨身包<br>LOGO 朝上',[mx,D-8,TOP+95],'m',0,[mx,my,m.fl+41]],['滴丸 5 瓶',[60,-48,TOP],'d',0,[60,40,TOP-6]],[c===3?'滴丸 5 瓶':'嵌件翻成平面',[356,-48,TOP],c===3?'d':'n',0,[356,40,TOP-6]],
+  ['產品手冊',[-58,D-170,H-4],'n',1,[40,D-170,H-4]],['DM 3 種',[W+58,D-180,H-4],'n',1,[370,D-180,H-4]]);
  return{P,TB,LB,I,LN:LN.map(l=>Array.isArray(l)?{l}:l)};}
 
 const $=s=>document.querySelector(s),q0=new URLSearchParams(location.hash.slice(1)),SHOT=q0.get('shot');let cur=1,on3d=null;
@@ -170,7 +172,7 @@ function build(s){T=[];E=[];LB=[];HP=[];Dp=D;const S=scene(s.c);const hy=D+BD+2,
  for(const p of S.P){const xf=p.lid?lf:id;if(p.quad){const Q=p.quad.map(xf);face([...Q].reverse(),CO[p.col]);for(let i=0;i<4;i++)E.push(...Q[i],...Q[(i+1)%4]);HP.push(...Q);continue;}if(p.rr){rrbox(p.x0,p.x1,p.y0,p.y1,p.z0,p.z1,p.r,CO[p.col],xf);continue;}prism(p.x0,p.x1,R(p.y0,p.y1,p.z0,p.z1),CO[p.col],xf,p.edge??1);}
  for(const t of S.TB){if(t.path)tube(t.path,t.r,CO[t.col]);else cyl(t.a,t.b,t.r,CO[t.col],id);}
  for(const l of S.LN){const xf=l.lid?lf:id;E.push(...xf(l.l[0]),...xf(l.l[1]));}
- for(const[t,p,k,isLid]of S.LB){if(s.lid<60||(!isLid&&s.pit<30))continue;LB.push([t,isLid?lf(p):p,k]);}
+ for(const[t,p,k,isLid,an]of S.LB){if(s.lid<60||(!isLid&&s.pit<30))continue;const f=isLid?lf:id,q=f(p);LB.push([t,q,k,f(an||p)]);for(const[dx,dy,dz]of[[-40,0,0],[40,0,0],[0,-24,-16],[0,24,16]])HP.push(f([p[0]+dx,p[1]+dy,p[2]+dz]));}
  nT=T.length/9;const G=[.902,.91,.918],g=4000;for(const q of[[-g,-g],[g,-g],[g,g],[-g,-g],[g,g],[-g,g]])T.push(...q,-BD-.1,0,0,1,...G);
  nE=E.length/3;gl.bindBuffer(gl.ARRAY_BUFFER,vb);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(T),gl.DYNAMIC_DRAW);gl.bindBuffer(gl.ARRAY_BUFFER,eb);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(E),gl.DYNAMIC_DRAW);}
 const R=(a,b,c,d)=>[[a,c],[b,c],[b,d],[a,d]];
@@ -190,7 +192,8 @@ function draw(){const r=Math.min(devicePixelRatio||1,2),w=cv.clientWidth,h=cv.cl
  gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.viewport(0,0,cv.width,cv.height);gl.clearColor(.902,.91,.918,1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);const[M]=cam(st,w/h);
  gl.useProgram(PM);const U=n=>gl.getUniformLocation(PM,n);gl.uniformMatrix4fv(U('M'),false,M);gl.uniformMatrix4fv(U('L'),false,LM);gl.uniform3fv(U('l'),l);gl.uniform1i(U('D'),0);bind(vb,36,[0,1,2]);gl.uniform1f(U('g'),0);gl.drawArrays(gl.TRIANGLES,0,nT);if(eye(st)[2]>-BD){gl.uniform1f(U('g'),1);gl.drawArrays(gl.TRIANGLES,nT,6);}
  gl.useProgram(PL);gl.uniformMatrix4fv(gl.getUniformLocation(PL,'M'),false,M);gl.enable(gl.BLEND);gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);gl.uniform4f(gl.getUniformLocation(PL,'k'),.2,.22,.25,.5);bind(eb,12,[0]);gl.drawArrays(gl.LINES,0,nE);gl.disable(gl.BLEND);
- const cls={z:'zt',q:'qt',d:'dt',m:'mt',n:'n'};$('#lb').innerHTML=LB.filter(x=>seen(x[1])).map(([t,p,k])=>{const q=prj(M,p);return`<span class="${cls[k]||''}" style="left:${(q[0]+1)/2*w}px;top:${(1-q[1])/2*h}px">${t}</span>`}).join('');}
+ const cls={z:'zt',q:'qt',d:'dt',m:'mt',n:'n'},sx=q=>[(q[0]+1)/2*w,(1-q[1])/2*h],V=LB.filter(x=>seen(x[1])&&seen(x[3]));let ln='';
+ $('#lb').innerHTML=V.map(([t,p,k,a])=>{const[x,y]=sx(prj(M,p)),[ax,ay]=sx(prj(M,a));ln+=`<line x1="${x}" y1="${y}" x2="${ax}" y2="${ay}"/><circle cx="${ax}" cy="${ay}" r="4"/>`;return`<span class="${cls[k]||''}" style="left:${x}px;top:${y}px">${t}</span>`}).join('');$('#ln').innerHTML=ln;}
 let an=0;const near=(a,b)=>b+((a-b+180)%360+360)%360-180;
 function go(anim){st.yaw=near(st.yaw,V[st.view].yaw);st.pit=near(st.pit,V[st.view].pit);st.zm=1;const to=fit({c:st.c,...V[st.view]}),fr={...st,tg:[...st.tg]};cancelAnimationFrame(an);
  document.querySelectorAll('#vw button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===st.view));
